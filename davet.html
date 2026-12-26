@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pişti Plus daveti</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         background: radial-gradient(circle at 50% 30%, #1e8a58, #0b4a2d 60%, #062b1a); color: #fff7e0;
+         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 24px; }
+  main { width: 100%; max-width: 420px; text-align: center; }
+  h1 { font-family: Georgia, "Times New Roman", serif; letter-spacing: 2px; color: #f4c84a; margin: 0 0 4px; font-size: 34px; }
+  .sub { opacity: .85; margin: 0 0 22px; }
+  .box { background: rgba(0,0,0,.28); border: 1px solid rgba(244,200,74,.35); border-radius: 18px; padding: 20px; }
+  .label { font-size: 14px; opacity: .8; }
+  .code { font-size: 44px; font-weight: 800; letter-spacing: 8px; color: #f4c84a; margin: 6px 0 16px; }
+  a.btn, button.btn { display: block; width: 100%; padding: 15px; margin-top: 12px; border-radius: 14px; border: 0;
+         font-size: 17px; font-weight: 700; text-decoration: none; cursor: pointer; }
+  .gold { background: linear-gradient(#f9d86a, #e0a82a); color: #3a2800; }
+  .ghost { background: transparent; border: 2px solid rgba(255,247,224,.5) !important; color: #fff7e0; }
+  .note { font-size: 13px; opacity: .75; margin-top: 16px; line-height: 1.5; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>PİŞTİ PLUS</h1>
+  <p class="sub">Seni bir Pişti maçına davet ettiler! 🃏</p>
+
+  <div class="box" id="ok">
+    <div class="label">Oda kodu</div>
+    <div class="code" id="code">······</div>
+    <a class="btn gold" id="open" href="#">Uygulamada aç ve odaya gir</a>
+    <a class="btn ghost" id="store" href="https://play.google.com/store/apps/details?id=com.ondogames.pistiplus">Uygulama yok mu? Google Play'den indir</a>
+    <button class="btn ghost" id="copy" type="button">Kodu kopyala</button>
+    <p class="note">Uygulamayı yeni yüklediysen bu sayfaya geri dönüp "Uygulamada aç"a tekrar bas.
+      İstersen uygulamada <b>Koda katıl</b> diyerek kodu elle de girebilirsin.</p>
+  </div>
+
+  <div class="box hidden" id="bad">
+    <p>Davet bağlantısı geçersiz görünüyor. Arkadaşından odanın kodunu isteyip uygulamada <b>Koda katıl</b> bölümüne yaz.</p>
+    <a class="btn gold" href="https://play.google.com/store/apps/details?id=com.ondogames.pistiplus">Google Play'den indir</a>
+  </div>
+</main>
+<script>
+(function () {
+  var PKG = "com.ondogames.pistiplus";
+  var STORE = "https://play.google.com/store/apps/details?id=" + PKG;
+  // Sadece 6 harf/rakam kabul edilir (başka bir şey yazılamaz)
+  var raw = (new URLSearchParams(location.search).get("kod") || "").toUpperCase();
+  var ok = /^[A-Z0-9]{6}$/.test(raw);
+  if (!ok) { document.getElementById("ok").className = "box hidden"; document.getElementById("bad").className = "box"; return; }
+  document.getElementById("code").textContent = raw;
+  var intentUrl = "intent://join?code=" + raw + "#Intent;scheme=pistiplus;package=" + PKG +
+                  ";S.browser_fallback_url=" + encodeURIComponent(STORE) + ";end";
+  var open = document.getElementById("open");
+  var isAndroid = /Android/i.test(navigator.userAgent);
+  open.href = isAndroid ? intentUrl : STORE;
+  if (isAndroid) setTimeout(function () { location.href = intentUrl; }, 500);  // kendiliğinden de dener
+  document.getElementById("copy").addEventListener("click", function () {
+    var b = this;
+    function done() { b.textContent = "Kopyalandı ✓"; }
+    if (navigator.clipboard) navigator.clipboard.writeText(raw).then(done, done); else done();
+  });
+})();
+</script>
+</body>
+</html>
